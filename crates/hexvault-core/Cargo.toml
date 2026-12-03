@@ -1,0 +1,20 @@
+[package]
+name = "hexvault-core"
+description = "HexVault domain logic shared by the CLI and the local web API."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hexvault-storage = { workspace = true }
+hexvault-crypto = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+zeroize = { workspace = true }
+sha2 = { workspace = true }

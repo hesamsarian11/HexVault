@@ -1,0 +1,32 @@
+[package]
+name = "hexvault-web"
+description = "Local HTTP API for HexVault. Binds to loopback unless remote bind is explicitly allowed."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hexvault-core = { workspace = true }
+hexvault-storage = { workspace = true }
+hexvault-crypto = { workspace = true }
+axum = { version = "0.8", features = ["multipart", "json"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "fs"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+zeroize = { workspace = true }
+futures-util = "0.3"
+bytes = "1"
+http = "1"
+http-body-util = "0.1"
+tower = "0.5"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

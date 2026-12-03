@@ -1,0 +1,21 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Web
+web/node_modules
+web/dist
+*.tsbuildinfo
+
+# Vault data must never be committed
+*.hvault
+*.hvault/
+.hexvault-data/
+HexVault/
+
+# Environment and editors
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
