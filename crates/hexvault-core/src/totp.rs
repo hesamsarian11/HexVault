@@ -137,8 +137,9 @@ impl TotpConfig {
                 }
             }
         }
-        let decoded = decode_base32(&secret)
-            .ok_or(CoreError::Policy("the authenticator key is not valid base32"))?;
+        let decoded = decode_base32(&secret).ok_or(CoreError::Policy(
+            "the authenticator key is not valid base32",
+        ))?;
         if decoded.len() < MIN_SECRET_LEN || decoded.len() > MAX_SECRET_LEN {
             return Err(CoreError::Policy(
                 "the authenticator key has an unusual length",
@@ -240,9 +241,7 @@ mod tests {
         assert!(TotpConfig::parse("not base32!").is_err());
         assert!(TotpConfig::parse("MZXW6YQ=").is_err());
         assert!(TotpConfig::parse("otpauth://hotp/x?secret=JBSWY3DPEHPK3PXP").is_err());
-        assert!(
-            TotpConfig::parse("otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&digits=12").is_err()
-        );
+        assert!(TotpConfig::parse("otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&digits=12").is_err());
     }
 
     #[test]

@@ -16,11 +16,11 @@ use bytes::Bytes;
 use futures_util::Stream;
 use hexvault_core::{
     begin_two_factor, create_vault, disable_two_factor, enable_two_factor, generate_password,
-    is_internal, mime_for_name, open_vault, password_totp_code, put_note, put_password,
-    put_record, read_note, read_password, read_record, search, security_report,
-    two_factor_enabled, two_factor_status, update_note, update_object_meta, update_password,
-    update_record, verify_second_factor, CoreError, KdfParams, NewObject, Note, ObjectKind,
-    ObjectView, PasswordFields, RecordField, RecordFields, SecondFactorUse, TotpConfig, Unlocked,
+    is_internal, mime_for_name, open_vault, password_totp_code, put_note, put_password, put_record,
+    read_note, read_password, read_record, search, security_report, two_factor_enabled,
+    two_factor_status, update_note, update_object_meta, update_password, update_record,
+    verify_second_factor, CoreError, KdfParams, NewObject, Note, ObjectKind, ObjectView,
+    PasswordFields, RecordField, RecordFields, SecondFactorUse, TotpConfig, Unlocked,
     DEFAULT_CHUNK_SIZE,
 };
 use hexvault_crypto::fill_random;
@@ -922,28 +922,30 @@ async fn import_pkg(
             let (tx, rx) = std::sync::mpsc::sync_channel(4);
             let session = session.clone();
             let password_for_task = password.clone();
-            let join = tokio::task::spawn_blocking(move || -> Result<Vec<ObjectView>, CoreError> {
-                let mut guard = session
-                    .lock()
-                    .map_err(|_| CoreError::Policy("session lock"))?;
-                let reader = ChanReader {
-                    rx,
-                    buf: Vec::new(),
-                    pos: 0,
-                };
-                let views = import_package(&mut guard.vault, reader, password_for_task.as_bytes())
-                    .map_err(CoreError::from)?;
-                // A package must never bring in someone else's second-step settings.
-                let mut kept = Vec::with_capacity(views.len());
-                for view in views {
-                    if is_internal(&view) {
-                        let _ = guard.vault.delete(&view.id, false);
-                    } else {
-                        kept.push(view);
+            let join =
+                tokio::task::spawn_blocking(move || -> Result<Vec<ObjectView>, CoreError> {
+                    let mut guard = session
+                        .lock()
+                        .map_err(|_| CoreError::Policy("session lock"))?;
+                    let reader = ChanReader {
+                        rx,
+                        buf: Vec::new(),
+                        pos: 0,
+                    };
+                    let views =
+                        import_package(&mut guard.vault, reader, password_for_task.as_bytes())
+                            .map_err(CoreError::from)?;
+                    // A package must never bring in someone else's second-step settings.
+                    let mut kept = Vec::with_capacity(views.len());
+                    for view in views {
+                        if is_internal(&view) {
+                            let _ = guard.vault.delete(&view.id, false);
+                        } else {
+                            kept.push(view);
+                        }
                     }
-                }
-                Ok(kept)
-            });
+                    Ok(kept)
+                });
             while let Some(chunk) = field
                 .chunk()
                 .await
@@ -1172,8 +1174,8 @@ async fn verify_session(
         }
         let name = guard.name.clone();
         let last = app.last_step(&name);
-        let outcome =
-            verify_second_factor(&mut guard.vault, &body.code, now, last).map_err(ApiError::core)?;
+        let outcome = verify_second_factor(&mut guard.vault, &body.code, now, last)
+            .map_err(ApiError::core)?;
         match outcome {
             Some(SecondFactorUse::Totp(step)) => {
                 guard.verified = true;
@@ -1281,8 +1283,8 @@ async fn two_factor_disable(
     let session = app.session(&bearer(&headers)?)?;
     let mut guard = session.lock().map_err(|_| ApiError::bad("session lock"))?;
     touch(&mut guard);
-    let outcome = verify_second_factor(&mut guard.vault, &body.code, unix_now(), 0)
-        .map_err(ApiError::core);
+    let outcome =
+        verify_second_factor(&mut guard.vault, &body.code, unix_now(), 0).map_err(ApiError::core);
     body.code.zeroize();
     if outcome?.is_none() {
         return Err(ApiError::forbidden("that code did not match"));

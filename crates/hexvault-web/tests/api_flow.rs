@@ -359,7 +359,11 @@ async fn built_interface_is_served_without_leaving_its_directory() {
     let dir = tempdir().unwrap();
     let ui = tempdir().unwrap();
     std::fs::create_dir_all(ui.path().join("assets")).unwrap();
-    std::fs::write(ui.path().join("index.html"), "<!doctype html><p>vault ui</p>").unwrap();
+    std::fs::write(
+        ui.path().join("index.html"),
+        "<!doctype html><p>vault ui</p>",
+    )
+    .unwrap();
     std::fs::write(ui.path().join("assets").join("app.js"), "console.log(1)").unwrap();
     std::fs::write(dir.path().join("secret.txt"), "do not serve").unwrap();
     let router = app_with_ui(dir.path(), Some(ui.path().to_path_buf()));
@@ -517,18 +521,14 @@ async fn second_step_gates_the_session() {
     let token = open_session(&router).await;
 
     // Set up: begin, confirm with a real code, receive recovery codes once.
-    let begin = send(
-        &router,
-        "POST",
-        "/api/two-factor/begin",
-        Some(&token),
-        None,
-    )
-    .await;
+    let begin = send(&router, "POST", "/api/two-factor/begin", Some(&token), None).await;
     assert_eq!(begin.status(), StatusCode::OK);
     let begin = json_body(begin).await;
     let config = hexvault_core::TotpConfig::parse(begin["secret"].as_str().unwrap()).unwrap();
-    assert!(begin["uri"].as_str().unwrap().starts_with("otpauth://totp/"));
+    assert!(begin["uri"]
+        .as_str()
+        .unwrap()
+        .starts_with("otpauth://totp/"));
 
     let wrong = send(
         &router,
@@ -564,7 +564,10 @@ async fn second_step_gates_the_session() {
 
     // The reserved record never shows up in listings or counts.
     let listed = send(&router, "GET", "/api/objects", Some(&token), None).await;
-    assert_eq!(json_body(listed).await["objects"].as_array().unwrap().len(), 0);
+    assert_eq!(
+        json_body(listed).await["objects"].as_array().unwrap().len(),
+        0
+    );
     let status = send(&router, "GET", "/api/status", Some(&token), None).await;
     let status = json_body(status).await;
     assert_eq!(status["objects"], 0);
