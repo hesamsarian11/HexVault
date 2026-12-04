@@ -32,7 +32,7 @@ jobs:
           cp LICENSE README.md SECURITY.md "dist/$name/"
           tar -C dist -czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: |
             hexvault-*.tar.gz
