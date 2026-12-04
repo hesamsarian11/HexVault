@@ -18,7 +18,7 @@ serde_json = { workspace = true }
 zeroize = { workspace = true }
 sha2 = { workspace = true }
 base64 = { workspace = true }
-fs4 = "0.12"
+fs4 = "1.1"
 
 [dev-dependencies]
 tempfile = "3"
